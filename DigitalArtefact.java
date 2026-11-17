@@ -5,7 +5,7 @@ import java.util.Scanner;
 public class DigitalArtefact 
 {
     public static Scanner myScanner = new Scanner(System.in);
-    public static List<String> userArray = new ArrayList<>(Arrays.asList());
+    public static ArrayList<sysUser> userArray = new ArrayList<sysUser>();
     private static String existingMember;
     private static String userName;
     private static int userMoney;
@@ -26,10 +26,12 @@ public class DigitalArtefact
             {
                 System.out.println("Enter your full name (First Name and Surname): ");
                 userName = myScanner.nextLine();
-                userArray.add(userName);
                 System.out.println("How much do you have to start in your account? (£) ");
                 userMoney = myScanner.nextInt();
                 myScanner.nextLine();
+
+                sysUser s1 = new sysUser(userName, userMoney);
+                userArray.add(s1);
 
                 MenuLoop();
             }

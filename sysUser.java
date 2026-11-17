@@ -1,18 +1,15 @@
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 public class sysUser
 {
     private String userName;
     private int userMoney;
-    public List<String> userArray = new ArrayList<>(Arrays.asList());
+ 
 
-    public sysUser(String Name, int Money, List<String> users)
+    public sysUser(String Name, int Money)
     {
         this.userName = Name;
         this.userMoney = Money;
-        this.userArray = users;
+     
     }
 
     public void setName(String Name)
