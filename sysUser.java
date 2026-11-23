@@ -2,10 +2,10 @@
 public class sysUser
 {
     private String userName;
-    private int userMoney;
+    private double userMoney;
  
 
-    public sysUser(String Name, int Money)
+    public sysUser(String Name, double Money)
     {
         this.userName = Name;
         this.userMoney = Money;
@@ -17,17 +17,24 @@ public class sysUser
         this.userName = Name;
     }
 
-    public String getName(String Name)
+    public String getName()
     {
         return this.userName;
     }
 
-    public void setMoney(int Money)
+    public void setMoney(double Money)
     {
-        this.userMoney = Money;
+        if(Money >= 0)
+        {
+            this.userMoney = Money;
+        }
+        else
+        {
+            System.out.println("Cannot have a negative balance in the account. ");
+        }
     }
 
-    public int getName(int Money)
+    public double getMoney()
     {
         return this.userMoney;
     }
