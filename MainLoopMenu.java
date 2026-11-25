@@ -1,52 +1,70 @@
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class MainLoopMenu
 {
+    private String _userName;
+    private double _userMoney;
+    private String _existingMember;
     private int menuChoice = 0;
     private String cont = "";
 
+    Scanner myScanner = new Scanner(System.in);
+    private ArrayList<SysUser> users = new ArrayList<SysUser>();
+
+    public SysUser createUser()
+    {
+        System.out.println("Enter your full name (First Name and Surname): ");
+        _userName = myScanner.nextLine();
+        System.out.println("How much do you have to start in your account? (£) ");
+        _userMoney = myScanner.nextDouble();
+        myScanner.nextLine();
+
+        SysUser newUser = new SysUser(_userName, _userMoney);
+        users.add(newUser);
+
+        return newUser;
+    }
+
     public void UserExistence()
     {
-
         do
         {
             System.out.println("Welcome to the Bank of Adam. Are you an existing member? (Y/N)");
-            sysUser._existingMember = myScanner.nextLine().toUpperCase();
+            _existingMember = myScanner.nextLine().toUpperCase();
 
-            if(sysUser._existingMember.equals("N"))
+            if(_existingMember.equals("N"))
             {
-                sysUser.createUser();
-                sysUser newUser = new sysUser(sysUser.getName(), sysUser.getMoney());
-                _userArray.add(newUser);
+                createUser();
                 MenuLoop();
             }
-            else if(sysUser._existingMember.equals("Y"))
+            else if(_existingMember.equals("Y"))
             {
                 System.out.println("Enter your full name (First Name and Surname): ");
-                sysUser.getName = myScanner.nextLine();
+                _userName = myScanner.nextLine();
 
-                if(sysUser._userArray.contains(sysUser.getName()))
+                if(users.contains(_userName))
                 {
-                    System.out.println("Welcome back " + sysUser.getName() + "!");
+                    System.out.println("Welcome back " + _userName + "!");
                     MenuLoop();
                 }
                 else
                 {
                     System.out.println("User does not exist. ");
-                    sysUser._existingMember = "";
-                    MainMenu();
+                    _existingMember = "";
+                    MenuLoop();
                 }
             }
             else
             {
                 System.out.println("Select an appropriate answer. ");
             }
-        }while (!(sysUser._existingMember.equals("N") || sysUser._existingMember.equals("Y")));
+        }while (!(_existingMember.equals("N") || _existingMember.equals("Y")));
     }
 
-    public static void MenuLoop()
+    public void MenuLoop()
     {
-        System.out.println("Welcome to the Bank of Adam, " + sysUser.getName());
+        System.out.println("Welcome to the Bank of Adam, " + _userName);
         while(menuChoice < 1 || menuChoice > 4)
         {
             System.out.println("Enter one of the menu options: Option 1: Deposit money to your account, Option 2: Withdraw money, Option 3: See balance, Option 4: Show all current users of the bank");
@@ -54,19 +72,19 @@ public class MainLoopMenu
             myScanner.nextLine();
             if(menuChoice == 1)
             {
-                Method1();
+                Deposit();
             }
             else if(menuChoice == 2)
             {
-                Method2();
+                Withdraw();
             }
             else if(menuChoice == 3)
             {
-                Method3();
+                Balance();
             }
             else if(menuChoice == 4)
             {
-                Method4();
+                ExistingUsers();
             }
             if(menuChoice >= 1 && menuChoice <= 4)
             {
@@ -87,7 +105,7 @@ public class MainLoopMenu
                         do{
                             if(quitStr.equals("S"))
                             {
-                                MainMenu();
+                                MenuLoop();
                             }
                             else if(quitStr.equals("Q"))
                             {
@@ -107,19 +125,19 @@ public class MainLoopMenu
         myScanner.close();
     }
 
-    private static void Method1()
+    private void Deposit()
     {
         int depositAmount = 0;
         System.out.println("You have chose option " + menuChoice);
         System.out.println("How much money would you like to deposit? ");
         depositAmount = myScanner.nextInt();
         myScanner.nextLine();
-        sysUser.setMoney = sysUser.getMoney + depositAmount;
+        SysUser.setMoney = SysUser.getMoney + depositAmount;
 
-        System.out.println("Your new balance is £" + sysUser.getMoney);
+        System.out.println("Your new balance is £" + SysUser.getMoney);
     }
 
-    private static void Method2()
+    private void Withdraw()
     {
         int withdrawAmount;
         System.out.println("You have chose option " + menuChoice);
@@ -127,26 +145,26 @@ public class MainLoopMenu
         withdrawAmount = myScanner.nextInt();
         myScanner.nextLine();
 
-        while(sysUser.getMoney < withdrawAmount)
+        while(SysUser.getMoney < withdrawAmount)
         {
             System.out.println("You do not have enough money to withdraw that amount. Please try again. ");
             System.out.println("How much money would you like to withdraw? ");
             withdrawAmount = myScanner.nextInt();
             myScanner.nextLine();
         }
-        sysUser.setMoney = sysUser.getMoney - withdrawAmount;
-        System.out.println("Your new balance is £" + sysUser.getMoney);
+        SysUser.setMoney = SysUser.getMoney - withdrawAmount;
+        System.out.println("Your new balance is £" + SysUser.getMoney);
     }
 
-    private static void Method3()
+    private void Balance()
     {
         System.out.println("You have chose option " + menuChoice);
-        System.out.println("Your name is " + sysUser.userName + ". You currently have £" + sysUser.getMoney + " in your account.");
+        System.out.println("Your name is " + SysUser.userName + ". You currently have £" + SysUser.getMoney + " in your account.");
     }
 
-    private static void Method4()
+    private void ExistingUsers()
     {
         System.out.println("You have chose option " + menuChoice);
-        System.out.println("All the users of the bank are " + sysUser.userArray);
+        System.out.println("All the users of the bank are " + SysUser.userArray);
     }
 }
