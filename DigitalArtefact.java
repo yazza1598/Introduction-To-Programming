@@ -1,12 +1,10 @@
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Scanner;
 
 public class DigitalArtefact 
 {
     Scanner myScanner = new Scanner(System.in);
-    ArrayList<sysUser> userArray = new ArrayList<sysUser>();
+    ArrayList<SysUser> userArray = new ArrayList<SysUser>();
     String userName;
     int userMoney;
     String existingMember;
@@ -15,7 +13,7 @@ public class DigitalArtefact
 
     public static void main(String[] args)
     {
-        sysUser mm = new sysUser();
-        mm.createUser();
+        MainLoopMenu run = new MainLoopMenu();
+        run.UserExistence();
     }
 }

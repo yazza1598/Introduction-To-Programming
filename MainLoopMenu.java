@@ -8,6 +8,7 @@ public class MainLoopMenu
     private String _existingMember;
     private int menuChoice = 0;
     private String cont = "";
+    private SysUser _currentUser;
 
     Scanner myScanner = new Scanner(System.in);
     private ArrayList<SysUser> users = new ArrayList<SysUser>();
@@ -22,8 +23,21 @@ public class MainLoopMenu
 
         SysUser newUser = new SysUser(_userName, _userMoney);
         users.add(newUser);
+        _currentUser = newUser;
 
         return newUser;
+    }
+
+    private SysUser findUserByName(String name)
+    {
+        for (SysUser user : users)
+        {
+            if (user.getName().equalsIgnoreCase(name))
+            {
+                return user;
+            }
+        }
+        return null;
     }
 
     public void UserExistence()
@@ -43,8 +57,10 @@ public class MainLoopMenu
                 System.out.println("Enter your full name (First Name and Surname): ");
                 _userName = myScanner.nextLine();
 
-                if(users.contains(_userName))
+                SysUser existingUser = findUserByName(_userName);
+                if (existingUser != null)
                 {
+                    _currentUser = existingUser;
                     System.out.println("Welcome back " + _userName + "!");
                     MenuLoop();
                 }
@@ -52,7 +68,6 @@ public class MainLoopMenu
                 {
                     System.out.println("User does not exist. ");
                     _existingMember = "";
-                    MenuLoop();
                 }
             }
             else
@@ -64,7 +79,8 @@ public class MainLoopMenu
 
     public void MenuLoop()
     {
-        System.out.println("Welcome to the Bank of Adam, " + _userName);
+        System.out.println("Welcome to the Bank of Adam, " + _currentUser.getName());
+        menuChoice = 0;
         while(menuChoice < 1 || menuChoice > 4)
         {
             System.out.println("Enter one of the menu options: Option 1: Deposit money to your account, Option 2: Withdraw money, Option 3: See balance, Option 4: Show all current users of the bank");
@@ -105,7 +121,8 @@ public class MainLoopMenu
                         do{
                             if(quitStr.equals("S"))
                             {
-                                MenuLoop();
+                                menuChoice = 0;
+                                UserExistence();
                             }
                             else if(quitStr.equals("Q"))
                             {
@@ -127,44 +144,46 @@ public class MainLoopMenu
 
     private void Deposit()
     {
-        int depositAmount = 0;
+        double depositAmount;
         System.out.println("You have chose option " + menuChoice);
         System.out.println("How much money would you like to deposit? ");
-        depositAmount = myScanner.nextInt();
+        depositAmount = myScanner.nextDouble();
         myScanner.nextLine();
-        SysUser.setMoney = SysUser.getMoney + depositAmount;
-
-        System.out.println("Your new balance is £" + SysUser.getMoney);
+        _currentUser.setMoney(_currentUser.getMoney() + depositAmount);
+        System.out.println("Your new balance is £" + _currentUser.getMoney());
     }
 
     private void Withdraw()
     {
-        int withdrawAmount;
+        double withdrawAmount;
         System.out.println("You have chose option " + menuChoice);
         System.out.println("How much money would you like to withdraw? ");
-        withdrawAmount = myScanner.nextInt();
+        withdrawAmount = myScanner.nextDouble();
         myScanner.nextLine();
 
-        while(SysUser.getMoney < withdrawAmount)
+        while(_currentUser.getMoney() < withdrawAmount)
         {
             System.out.println("You do not have enough money to withdraw that amount. Please try again. ");
             System.out.println("How much money would you like to withdraw? ");
-            withdrawAmount = myScanner.nextInt();
+            withdrawAmount = myScanner.nextDouble();
             myScanner.nextLine();
         }
-        SysUser.setMoney = SysUser.getMoney - withdrawAmount;
-        System.out.println("Your new balance is £" + SysUser.getMoney);
+        _currentUser.setMoney(_currentUser.getMoney() - withdrawAmount);
+        System.out.println("Your new balance is £" + _currentUser.getMoney());
     }
 
     private void Balance()
     {
         System.out.println("You have chose option " + menuChoice);
-        System.out.println("Your name is " + SysUser.userName + ". You currently have £" + SysUser.getMoney + " in your account.");
+        System.out.println("Your name is " + _currentUser.getName() + ". You currently have £" + _currentUser.getMoney() + " in your account.");
     }
 
     private void ExistingUsers()
     {
         System.out.println("You have chose option " + menuChoice);
-        System.out.println("All the users of the bank are " + SysUser.userArray);
+        System.out.println("Here are the current users of the bank: ");
+        for (SysUser user : users) {
+            System.out.println("- " + user.getName());
+        }
     }
 }
