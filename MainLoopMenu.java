@@ -3,20 +3,76 @@ import java.util.Scanner;
 
 public class MainLoopMenu
 {
+
     private String _userName;
-    private double _userMoney;
+    private double _userMoney = 0;
     private String _existingMember;
     private int menuChoice = 0;
-    private String cont = "";
+    private char cont;
     private SysUser _currentUser;
 
     Scanner myScanner = new Scanner(System.in);
     private ArrayList<SysUser> users = new ArrayList<SysUser>();
 
-    public SysUser createUser()
+    public void UserExistence()
     {
-        System.out.println("Enter your full name (First Name and Surname): ");
-        _userName = myScanner.nextLine();
+        boolean keepRunning = true;
+        
+        do
+        {
+            System.out.println("Welcome to the Bank of Adam. Are you an existing member? (Y/N)");
+            _existingMember = myScanner.nextLine().toUpperCase();
+
+            if (_existingMember.equals("N"))
+            {
+                createUser();
+                MenuLoop();
+            }
+            else if (_existingMember.equals("Y"))
+            {
+                System.out.println("Enter your full name (First Name and Surname): ");
+                _userName = myScanner.nextLine();
+
+                SysUser existingUser = findUserByName(_userName);
+                if (existingUser != null)
+                {
+                    _currentUser = existingUser;
+                    System.out.println("Welcome back " + _userName + "!");
+                    MenuLoop();
+                    keepRunning = false;
+                }
+                else
+                {
+                    System.out.println("User does not exist. ");
+                }
+            }
+            else
+            {
+                System.out.println("Invalid input. Please enter 'Y' or 'N'.");
+            }
+        } while (keepRunning == true);
+
+        System.out.println("Thank you for banking with us today. Goodbye! ");
+        myScanner.close();
+    }
+
+    public void createUser()
+    {
+        boolean validName = false;
+        while (!validName)
+        {
+            System.out.println("Enter your name here: ");
+            _userName = myScanner.nextLine();
+            if (_userName.isEmpty())
+            {
+                System.out.println("Name cannot be empty. Please enter a valid name.");
+            }
+            else
+            {
+                validName = true;
+            }
+        }
+
         System.out.println("How much do you have to start in your account? (£) ");
         _userMoney = myScanner.nextDouble();
         myScanner.nextLine();
@@ -24,8 +80,7 @@ public class MainLoopMenu
         SysUser newUser = new SysUser(_userName, _userMoney);
         users.add(newUser);
         _currentUser = newUser;
-
-        return newUser;
+        System.out.println("Welcome " + _userName + "! Your account has been created with £" + _userMoney + " in your account.");
     }
 
     private SysUser findUserByName(String name)
@@ -40,147 +95,98 @@ public class MainLoopMenu
         return null;
     }
 
-    public void UserExistence()
+    public boolean MenuLoop()
     {
-        do
-        {
-            System.out.println("Welcome to the Bank of Adam. Are you an existing member? (Y/N)");
-            _existingMember = myScanner.nextLine().toUpperCase();
+        boolean inMenuLoop = true;
+        boolean returnToStart = true;
 
-            if(_existingMember.equals("N"))
-            {
-                createUser();
-                MenuLoop();
-            }
-            else if(_existingMember.equals("Y"))
-            {
-                System.out.println("Enter your full name (First Name and Surname): ");
-                _userName = myScanner.nextLine();
-
-                SysUser existingUser = findUserByName(_userName);
-                if (existingUser != null)
-                {
-                    _currentUser = existingUser;
-                    System.out.println("Welcome back " + _userName + "!");
-                    MenuLoop();
-                }
-                else
-                {
-                    System.out.println("User does not exist. ");
-                    _existingMember = "";
-                }
-            }
-            else
-            {
-                System.out.println("Select an appropriate answer. ");
-            }
-        }while (!(_existingMember.equals("N") || _existingMember.equals("Y")));
-    }
-
-    public void MenuLoop()
-    {
-        System.out.println("Welcome to the Bank of Adam, " + _currentUser.getName());
-        menuChoice = 0;
-        while(menuChoice < 1 || menuChoice > 4)
+        while(inMenuLoop == true)
         {
             System.out.println("Enter one of the menu options: Option 1: Deposit money to your account, Option 2: Withdraw money, Option 3: See balance, Option 4: Show all current users of the bank");
             menuChoice = myScanner.nextInt();
             myScanner.nextLine();
-            if(menuChoice == 1)
-            {
-                Deposit();
-            }
-            else if(menuChoice == 2)
-            {
-                Withdraw();
-            }
-            else if(menuChoice == 3)
-            {
-                Balance();
-            }
-            else if(menuChoice == 4)
-            {
-                ExistingUsers();
-            }
-            if(menuChoice >= 1 && menuChoice <= 4)
-            {
-                do
-                {
-                    System.out.println("Do you wish to continue? Y or N");
-                    cont = myScanner.nextLine().toUpperCase();
-                }while(!(cont.equals("Y") || cont.equals("N")));
-                
-                if(cont.equals("Y"))
-                    {
-                        menuChoice = 0;
-                    }
-                    else if(cont.equals("N"))
-                    {
-                        System.out.println("Do you want to go back to the start or quit? (S/Q)");
-                        String quitStr = myScanner.nextLine().toUpperCase();
-                        do{
-                            if(quitStr.equals("S"))
-                            {
-                                menuChoice = 0;
-                                UserExistence();
-                            }
-                            else if(quitStr.equals("Q"))
-                            {
-                                System.out.println("Thank you for banking with us today. Goodbye. ");
-                            }
-                        }while(!(quitStr.equals("S")||quitStr.equals("Q")));
 
-                    }
-            }
-            else
+            if(menuChoice < 1 || menuChoice > 4)
             {
                 System.out.println("Error, pick again. ");
             }
+            else
+            {
+                System.out.println("You have chosen option " + menuChoice);
 
+                switch(menuChoice)
+                {
+                    case 1:
+                        Deposit();
+                        break;
+                    case 2:
+                        Withdraw();
+                        break;
+                    case 3:
+                        Balance();
+                        break;
+                    case 4:
+                        ExistingUsers();
+                        break;
+                }
+
+                System.out.println("Do you wish to continue? Y or N");
+                cont = myScanner.nextLine().toUpperCase().charAt(0);
+
+                if(cont == 'N')
+                {
+                    System.out.println("Do you want to go back to the start or quit? (S/Q)");
+                    char quitChoice = myScanner.nextLine().toUpperCase().charAt(0);
+                    returnToStart = (quitChoice == 'S');
+                    inMenuLoop = false;
+                }
+            }
         }
 
-        myScanner.close();
+        return returnToStart;
     }
 
     private void Deposit()
     {
         double depositAmount;
-        System.out.println("You have chose option " + menuChoice);
         System.out.println("How much money would you like to deposit? ");
         depositAmount = myScanner.nextDouble();
         myScanner.nextLine();
-        _currentUser.setMoney(_currentUser.getMoney() + depositAmount);
-        System.out.println("Your new balance is £" + _currentUser.getMoney());
+
+        if(_currentUser.setMoney(_currentUser.getMoney() + depositAmount))
+        {
+            System.out.println("Your new balance is £" + _currentUser.getMoney());
+        }
+        else
+        {
+            System.out.println("Deposit failed. Please try again.");
+        }
     }
 
     private void Withdraw()
     {
         double withdrawAmount;
-        System.out.println("You have chose option " + menuChoice);
         System.out.println("How much money would you like to withdraw? ");
         withdrawAmount = myScanner.nextDouble();
         myScanner.nextLine();
 
-        while(_currentUser.getMoney() < withdrawAmount)
+        if(_currentUser.setMoney(_currentUser.getMoney() - withdrawAmount))
         {
-            System.out.println("You do not have enough money to withdraw that amount. Please try again. ");
-            System.out.println("How much money would you like to withdraw? ");
-            withdrawAmount = myScanner.nextDouble();
-            myScanner.nextLine();
+            System.out.println("Your new balance is £" + _currentUser.getMoney());
         }
-        _currentUser.setMoney(_currentUser.getMoney() - withdrawAmount);
-        System.out.println("Your new balance is £" + _currentUser.getMoney());
+        else
+        {
+            System.out.println("Withdrawal failed. Please try again.");
+        }
     }
 
     private void Balance()
     {
-        System.out.println("You have chose option " + menuChoice);
         System.out.println("Your name is " + _currentUser.getName() + ". You currently have £" + _currentUser.getMoney() + " in your account.");
     }
 
     private void ExistingUsers()
     {
-        System.out.println("You have chose option " + menuChoice);
         System.out.println("Here are the current users of the bank: ");
         for (SysUser user : users) {
             System.out.println("- " + user.getName());

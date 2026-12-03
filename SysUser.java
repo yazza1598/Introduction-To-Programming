@@ -23,16 +23,15 @@ public class SysUser
         return this._userName;
     }
 
-    public void setMoney(double Money)
+    public boolean setMoney(double Money)
     {
         if(Money >= 0)
         {
             this._userMoney = Money;
+            return true;
         }
-        else
-        {
-            System.out.println("Cannot have a negative balance in the account. ");
-        }
+        
+        return false;
     }
 
     public double getMoney()
