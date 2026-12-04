@@ -10,14 +10,12 @@ public class MainLoopMenu
     private int menuChoice = 0;
     private char cont;
     private SysUser _currentUser;
-
+    private boolean keepRunning = true;
     Scanner myScanner = new Scanner(System.in);
     private ArrayList<SysUser> users = new ArrayList<SysUser>();
 
     public void UserExistence()
-    {
-        boolean keepRunning = true;
-        
+    {        
         do
         {
             System.out.println("Welcome to the Bank of Adam. Are you an existing member? (Y/N)");
@@ -135,10 +133,28 @@ public class MainLoopMenu
 
                 if(cont == 'N')
                 {
-                    System.out.println("Do you want to go back to the start or quit? (S/Q)");
-                    char quitChoice = myScanner.nextLine().toUpperCase().charAt(0);
-                    returnToStart = (quitChoice == 'S');
-                    inMenuLoop = false;
+                    String quitChoice;
+
+                    do
+                    {
+                        System.out.println("Do you want to go back to the start or quit? (S/Q)");
+                        quitChoice = myScanner.nextLine().toUpperCase();
+
+                        if(quitChoice.equals("S"))
+                        {
+                            inMenuLoop = false;
+                        }
+                        else if(quitChoice.equals("Q"))
+                        {
+                            inMenuLoop = false;
+                            returnToStart = false;
+                            keepRunning = false;
+                        }
+                        else
+                        {
+                            System.out.println("Enter a valid input");
+                        }
+                    }while(!(quitChoice.equals("S") || (quitChoice.equals("Q"))));
                 }
             }
         }
@@ -152,14 +168,21 @@ public class MainLoopMenu
         System.out.println("How much money would you like to deposit? ");
         depositAmount = myScanner.nextDouble();
         myScanner.nextLine();
-
-        if(_currentUser.setMoney(_currentUser.getMoney() + depositAmount))
+        
+        if(depositAmount < 0)
         {
-            System.out.println("Your new balance is £" + _currentUser.getMoney());
+            System.out.println("Cannot deposit negative amount. Please try again.");
         }
         else
         {
-            System.out.println("Deposit failed. Please try again.");
+            if(_currentUser.setMoney(_currentUser.getMoney() + depositAmount))
+            {
+                System.out.println("Your new balance is £" + _currentUser.getMoney());
+            }
+            else
+            {
+                System.out.println("Deposit failed. Please try again.");
+            }   
         }
     }
 
@@ -170,13 +193,20 @@ public class MainLoopMenu
         withdrawAmount = myScanner.nextDouble();
         myScanner.nextLine();
 
-        if(_currentUser.setMoney(_currentUser.getMoney() - withdrawAmount))
+        if(withdrawAmount < 0)
         {
-            System.out.println("Your new balance is £" + _currentUser.getMoney());
+            System.out.println("Cannot withdraw negative amount. Please try again.");
         }
         else
         {
-            System.out.println("Withdrawal failed. Please try again.");
+            if(_currentUser.setMoney(_currentUser.getMoney() - withdrawAmount))
+            {
+                System.out.println("Your new balance is £" + _currentUser.getMoney());
+            }
+            else
+            {
+                System.out.println("Withdrawal failed. Please try again.");
+            }
         }
     }
 
