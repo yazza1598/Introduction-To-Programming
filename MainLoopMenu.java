@@ -3,15 +3,15 @@ import java.util.Scanner;
 
 public class MainLoopMenu
 {
-
     private String _userName;
     private double _userMoney = 0;
     private String _existingMember;
     private int menuChoice = 0;
-    private String cont;
     private SysUser _currentUser;
-    Scanner myScanner = new Scanner(System.in);
-    private ArrayList<SysUser> users = new ArrayList<SysUser>();
+    private String cont;
+
+    private Scanner myScanner = new Scanner(System.in);
+    private Bank bank = new Bank();
 
     public void UserExistence()
     {
@@ -23,7 +23,7 @@ public class MainLoopMenu
 
             if (_existingMember.equals("N"))
             {
-                createUser();
+                CreateUser();
                 keepRunning = MenuLoop();
             }
             else if (_existingMember.equals("Y"))
@@ -31,7 +31,7 @@ public class MainLoopMenu
                 System.out.println("Enter your full name (First Name and Surname): ");
                 _userName = myScanner.nextLine();
 
-                SysUser existingUser = findUserByName(_userName);
+                SysUser existingUser = bank.FindUserByName(_userName);
                 if (existingUser != null)
                 {
                     _currentUser = existingUser;
@@ -53,49 +53,38 @@ public class MainLoopMenu
         myScanner.close();
     }
 
-    public void createUser()
+    public void CreateUser()
     {
+        SysUser newUser = null;
         boolean validName = false;
-        while (!validName)
+        while (newUser == null)
         {
             System.out.println("Enter your name here: ");
             _userName = myScanner.nextLine();
-            if (_userName.isEmpty())
+
+            newUser = bank.AddNewUser(_userName);
+            if (newUser == null)
             {
-                System.out.println("Name cannot be empty. Please enter a valid name.");
-            }
-            else
-            {
-                validName = true;
+                System.out.println("Invalid name or user already exists. Please try again.");
             }
         }
 
-        System.out.println("How much do you have to start in your account? (£) ");
-        _userMoney = myScanner.nextDouble();
-        myScanner.nextLine();
-
-        if(_userMoney < 0)
+        Account newAccount = null;
+        while (newAccount == null)
         {
-            System.out.println("Cannot create account with negative balance. Setting initial balance to £0.");
-            _userMoney = 0;
+            System.out.println("How much do you have to start in your account? (£) ");
+            _userMoney = myScanner.nextDouble();
+            myScanner.nextLine();
+
+            newAccount = bank.OpenNewAccount(newUser, _userMoney);
+            if (newAccount == null)
+            {
+                System.out.println("Invalid initial balance. Please try again.");
+            }
         }
 
-        SysUser newUser = new SysUser(_userName, _userMoney);
-        users.add(newUser);
         _currentUser = newUser;
         System.out.println("Welcome " + _userName + "! Your account has been created with £" + _userMoney + " in your account.");
-    }
-
-    private SysUser findUserByName(String name)
-    {
-        for (SysUser user : users)
-        {
-            if (user.getName().equalsIgnoreCase(name))
-            {
-                return user;
-            }
-        }
-        return null;
     }
 
     public boolean MenuLoop()
@@ -169,12 +158,20 @@ public class MainLoopMenu
         return returnToStart;
     }
 
+    private Account GetCurrentUserAccount()
+    {
+        return _currentUser.GetAccount(0);
+    }
+
     private void Deposit()
     {
         double depositAmount;
+
         System.out.println("How much money would you like to deposit? ");
         depositAmount = myScanner.nextDouble();
         myScanner.nextLine();
+
+        Account currentAccount = GetCurrentUserAccount();
         
         if(depositAmount <= 0)
         {
@@ -182,9 +179,9 @@ public class MainLoopMenu
         }
         else
         {
-            if(_currentUser.setMoney(_currentUser.getMoney() + depositAmount))
+            if(currentAccount.Deposit(depositAmount))
             {
-                System.out.println("Your new balance is £" + _currentUser.getMoney());
+                System.out.println("Your new balance is £" + currentAccount.getBalance());
             }
             else
             {
@@ -196,9 +193,12 @@ public class MainLoopMenu
     private void Withdraw()
     {
         double withdrawAmount;
+
         System.out.println("How much money would you like to withdraw? ");
         withdrawAmount = myScanner.nextDouble();
         myScanner.nextLine();
+
+        Account currentAccount = GetCurrentUserAccount();
 
         if(withdrawAmount <= 0)
         {
@@ -206,9 +206,9 @@ public class MainLoopMenu
         }
         else
         {
-            if(_currentUser.setMoney(_currentUser.getMoney() - withdrawAmount))
+            if(currentAccount.Withdraw(withdrawAmount))
             {
-                System.out.println("Your new balance is £" + _currentUser.getMoney());
+                System.out.println("Your new balance is £" + currentAccount.getBalance());
             }
             else
             {
@@ -219,14 +219,17 @@ public class MainLoopMenu
 
     private void Balance()
     {
-        System.out.println("Your name is " + _currentUser.getName() + ". You currently have £" + _currentUser.getMoney() + " in your account.");
+        Account currentAccount = GetCurrentUserAccount();
+        System.out.println("Your current balance is £" + currentAccount.getBalance());
     }
 
     private void ExistingUsers()
     {
         System.out.println("Here are the current users of the bank: ");
-        for (SysUser user : users) {
-            System.out.println("- " + user.getName());
+        ArrayList<SysUser> allUsers = bank.GetAllUsers();
+        for(SysUser user : allUsers)
+        {
+            System.out.println(user.getName());
         }
     }
 }

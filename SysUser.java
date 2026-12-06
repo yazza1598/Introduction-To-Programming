@@ -1,12 +1,13 @@
+import java.util.ArrayList; 
+
 public class SysUser
 {
     private String _userName;
-    private double _userMoney;
+    private ArrayList<Account> _accounts = new ArrayList<Account>();
 
-    public SysUser(String Name, double Money)
+    public SysUser(String Name)
     {
         this._userName = Name;
-        this._userMoney = Money;
     }
     
     public SysUser()
@@ -23,20 +24,23 @@ public class SysUser
         return this._userName;
     }
 
-    public boolean setMoney(double Money)
+    public Account GetAccount(int index)
     {
-        if(Money >= 0)
+        if(index < 0 || index >= _accounts.size())
         {
-            this._userMoney = Money;
-            return true;
+            return null;
         }
-        
-        return false;
+
+        return this._accounts.get(index);
     }
 
-    public double getMoney()
+    public int GetAccountCount()
     {
-        return this._userMoney;
+        return this._accounts.size();
     }
 
+    public ArrayList<Account> GetAllAccounts()
+    {
+        return this._accounts;
+    }
 }
