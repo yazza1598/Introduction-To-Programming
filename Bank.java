@@ -3,7 +3,9 @@ import java.util.ArrayList;
 public class Bank
 {
     private ArrayList<SysUser> _users = new ArrayList<SysUser>();
-    private int _nextAccountNumber = 1;
+    private int _accountNumber = 1;
+    private static final double _savingsInterestRate = 0.025;
+    private static final double _creditLimit = 500.0;
 
     public SysUser AddNewUser(String Name)
     {
@@ -39,17 +41,32 @@ public class Bank
         return null;
     }
 
-    public Account OpenNewAccount(SysUser Owner, double InitialBalance)
+    public Account OpenNewAccount(SysUser Owner, String AccountType, double InitialBalance)
     {
         if(Owner == null || InitialBalance < 0)
         {
             return null;
         }
 
-        Account newAccount = new Account(_nextAccountNumber, Owner.getName(), InitialBalance);
+        Account newAccount;
+        switch(AccountType)
+        {
+            case "Savings":
+                newAccount = new SavingsAccount(_accountNumber, Owner.getName(), InitialBalance, _savingsInterestRate);
+                break;
+            case "Current":
+                newAccount = new CurrentAccount(_accountNumber, Owner.getName(), InitialBalance);
+                break;
+            case "Credit":
+                newAccount = new CreditAccount(_accountNumber, Owner.getName(), InitialBalance, _creditLimit);
+                break;
+            default:
+                return null;
+        }
+        
         Owner.GetAllAccounts().add(newAccount);
         
-        _nextAccountNumber = _nextAccountNumber + 1;
+        _accountNumber = _accountNumber + 1;
         return newAccount;
     }
 

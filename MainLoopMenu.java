@@ -72,11 +72,15 @@ public class MainLoopMenu
         Account newAccount = null;
         while (newAccount == null)
         {
+            System.out.println("What type of account would you like to open? (1:Savings, 2:Current, 3:Credit)");
+            int AccountType = myScanner.nextInt();
+            myScanner.nextLine();
+
             System.out.println("How much do you have to start in your account? (£) ");
             _userMoney = myScanner.nextDouble();
             myScanner.nextLine();
 
-            newAccount = bank.OpenNewAccount(newUser, _userMoney);
+            newAccount = bank.OpenNewAccount(newUser, getAccountTypeName(AccountType), _userMoney);
             if (newAccount == null)
             {
                 System.out.println("Invalid initial balance. Please try again.");
@@ -84,7 +88,7 @@ public class MainLoopMenu
         }
 
         _currentUser = newUser;
-        System.out.println("Welcome " + _userName + "! Your account has been created with £" + _userMoney + " in your account.");
+        System.out.println("Welcome " + _userName + "! Your " + newAccount.getAccountType() + " account has been created with £" + _userMoney + " in your account.");
     }
 
     public boolean MenuLoop()
@@ -220,7 +224,7 @@ public class MainLoopMenu
     private void Balance()
     {
         Account currentAccount = GetCurrentUserAccount();
-        System.out.println("Your current balance is £" + currentAccount.getBalance());
+        System.out.println("Your current balance is £" + currentAccount.getBalance() + " and your maximum spending limit is £" + currentAccount.getAvailableBalance());
     }
 
     private void ExistingUsers()
@@ -230,6 +234,21 @@ public class MainLoopMenu
         for(SysUser user : allUsers)
         {
             System.out.println(user.getName());
+        }
+    }
+
+    private String getAccountTypeName(int Choice)
+    {
+        switch(Choice)
+        {
+            case 1:
+                return "Savings";
+            case 2:
+                return "Current";
+            case 3:
+                return "Credit";
+            default:
+                return null;
         }
     }
 }

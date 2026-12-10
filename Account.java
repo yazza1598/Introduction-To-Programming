@@ -1,4 +1,4 @@
-public class Account
+public abstract class Account
 {
     private int _accountNumber;
     private String _owner;
@@ -26,9 +26,21 @@ public class Account
         return this._balance;
     }
 
+    public abstract String getAccountType();
+
+    public double getAvailableBalance()
+    {
+        return this._balance;
+    }
+
+    private boolean isValidAmount(double Amount)
+    {
+        return !Double.isNaN(Amount) && !Double.isInfinite(Amount) && Amount > 0;
+    }
+
     public boolean Deposit(double Amount)
     {
-        if(Amount > 0)
+        if(isValidAmount(Amount))
         {
             this._balance = this._balance + Amount;
             return true;
@@ -38,7 +50,7 @@ public class Account
 
     public boolean Withdraw(double Amount)
     {
-        if(Amount > 0 && Amount <= this._balance)
+        if(isValidAmount(Amount) && Amount <= getAvailableBalance())
         {
             this._balance = this._balance - Amount;
             return true;
