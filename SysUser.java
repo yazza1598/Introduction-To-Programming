@@ -43,4 +43,15 @@ public class SysUser
     {
         return this._accounts;
     }
+
+    public boolean AddAccount(Account newAccount)
+    {
+        if(newAccount == null)
+        {
+            return false;
+        }
+
+        this._accounts.add(newAccount);
+        return true;
+    }
 }

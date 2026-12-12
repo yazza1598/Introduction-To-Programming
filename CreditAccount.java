@@ -16,7 +16,7 @@ public class CreditAccount extends Account
 
     public double getCreditLimit()
     {
-        return super.getAvailableBalance() + this._creditLimit;
+        return this._creditLimit;
     }
 
     @Override

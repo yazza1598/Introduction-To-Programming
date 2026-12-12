@@ -41,7 +41,7 @@ public class Bank
         return null;
     }
 
-    public Account OpenNewAccount(SysUser Owner, String AccountType, double InitialBalance)
+    public Account OpenNewAccount(SysUser Owner, int AccountType, double InitialBalance)
     {
         if(Owner == null || InitialBalance < 0)
         {
@@ -51,20 +51,23 @@ public class Bank
         Account newAccount;
         switch(AccountType)
         {
-            case "Savings":
+            case 1: 
+            // Savings account
                 newAccount = new SavingsAccount(_accountNumber, Owner.getName(), InitialBalance, _savingsInterestRate);
                 break;
-            case "Current":
+            case 2:
+            // Current account
                 newAccount = new CurrentAccount(_accountNumber, Owner.getName(), InitialBalance);
                 break;
-            case "Credit":
+            case 3:
+            // Credit account
                 newAccount = new CreditAccount(_accountNumber, Owner.getName(), InitialBalance, _creditLimit);
                 break;
             default:
                 return null;
         }
         
-        Owner.GetAllAccounts().add(newAccount);
+        Owner.AddAccount(newAccount);
         
         _accountNumber = _accountNumber + 1;
         return newAccount;

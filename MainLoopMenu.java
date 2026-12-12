@@ -7,8 +7,10 @@ public class MainLoopMenu
     private double _userMoney = 0;
     private String _existingMember;
     private int menuChoice = 0;
-    private SysUser _currentUser;
     private String cont;
+    private SysUser _currentUser;
+    private Account _currentAccount;
+    
 
     private Scanner myScanner = new Scanner(System.in);
     private Bank bank = new Bank();
@@ -35,6 +37,7 @@ public class MainLoopMenu
                 if (existingUser != null)
                 {
                     _currentUser = existingUser;
+                    _currentAccount = _currentUser.GetAccount(0);
                     System.out.println("Welcome back " + _userName + "!");
                     keepRunning = MenuLoop();
                 }
@@ -51,12 +54,12 @@ public class MainLoopMenu
 
         System.out.println("Thank you for banking with us today. Goodbye! ");
         myScanner.close();
+
     }
 
     public void CreateUser()
     {
         SysUser newUser = null;
-        boolean validName = false;
         while (newUser == null)
         {
             System.out.println("Enter your name here: ");
@@ -80,7 +83,7 @@ public class MainLoopMenu
             _userMoney = myScanner.nextDouble();
             myScanner.nextLine();
 
-            newAccount = bank.OpenNewAccount(newUser, getAccountTypeName(AccountType), _userMoney);
+            newAccount = bank.OpenNewAccount(newUser, AccountType, _userMoney);
             if (newAccount == null)
             {
                 System.out.println("Invalid initial balance. Please try again.");
@@ -88,6 +91,7 @@ public class MainLoopMenu
         }
 
         _currentUser = newUser;
+        _currentAccount = newAccount;
         System.out.println("Welcome " + _userName + "! Your " + newAccount.getAccountType() + " account has been created with £" + _userMoney + " in your account.");
     }
 
@@ -98,11 +102,17 @@ public class MainLoopMenu
 
         while(inMenuLoop == true)
         {
-            System.out.println("Enter one of the menu options: Option 1: Deposit money to your account, Option 2: Withdraw money, Option 3: See balance, Option 4: Show all current users of the bank");
+            System.out.println("Enter one of the menu options: ");
+            System.out.println("1: Deposit");
+            System.out.println("2: Withdraw");
+            System.out.println("3: Balance");
+            System.out.println("4: Existing Users");
+            System.out.println("5: Open New Account");
+            System.out.println("6: Choose Account");
             menuChoice = myScanner.nextInt();
             myScanner.nextLine();
 
-            if(menuChoice < 1 || menuChoice > 4)
+            if(menuChoice < 1 || menuChoice > 6)
             {
                 System.out.println("Error, pick again. ");
             }
@@ -123,6 +133,12 @@ public class MainLoopMenu
                         break;
                     case 4:
                         ExistingUsers();
+                        break;
+                    case 5:
+                        OpenNewAccount();
+                        break;
+                    case 6:
+                        ChooseAccount();
                         break;
                 }
 
@@ -164,7 +180,7 @@ public class MainLoopMenu
 
     private Account GetCurrentUserAccount()
     {
-        return _currentUser.GetAccount(0);
+        return _currentAccount;
     }
 
     private void Deposit()
@@ -250,5 +266,70 @@ public class MainLoopMenu
             default:
                 return null;
         }
+    }
+
+    private void OpenNewAccount()
+    {
+        Account newAccount = null;
+        boolean cancelled = false;
+
+        while (newAccount == null && !cancelled)
+        {
+            System.out.println("What type of account would you like to open? (1:Savings, 2:Current, 3:Credit)");
+            int AccountType = myScanner.nextInt();
+            myScanner.nextLine();
+
+            if(AccountType == 0)
+            {
+                cancelled = true;
+            }
+            else
+            {
+                System.out.println("How much do you have to start in your account? (£) ");
+                _userMoney = myScanner.nextDouble();
+                myScanner.nextLine();
+
+                newAccount = bank.OpenNewAccount(_currentUser, AccountType, _userMoney);
+                if (newAccount == null)
+                {
+                    System.out.println("Invalid initial balance. Please try again.");
+                }
+            }
+        }
+
+        if(newAccount != null)
+        {
+            _currentAccount = newAccount;
+            System.out.println("Your " + newAccount.getAccountType() + " account has been created with £" + _userMoney + " in your account.");
+        }
+    }
+
+    private void ChooseAccount()
+    {
+        ArrayList<Account> userAccounts = _currentUser.GetAllAccounts();
+
+        System.out.println("Your accounts: ");
+
+        for (int i = 0; i < userAccounts.size(); i++)
+        {
+            Account account = userAccounts.get(i);
+            System.out.println((i + 1) + ": " + account.getAccountType() + " (Balance: £" + account.getBalance() + ")");
+        }
+
+        int choice = 0;
+        while (choice < 1 || choice > userAccounts.size())
+        {
+            System.out.println("Enter the number of the account you want to select: ");
+            choice = myScanner.nextInt();
+            myScanner.nextLine();
+
+            if (choice < 1 || choice > userAccounts.size())
+            {
+                System.out.println("Invalid choice. Please try again.");
+            }
+        }
+
+        _currentAccount = userAccounts.get(choice - 1);
+        System.out.println("You have selected your " + _currentAccount.getAccountType() + " account.");
     }
 }
