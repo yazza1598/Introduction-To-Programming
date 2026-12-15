@@ -1,0 +1,32 @@
+Java Banking System
+
+This is my Digital Artefact for the Introduction to Programming (6G4Z0044_2627_SEM1) module. The program uses imports of ArrayLists and Scanner, and runs from the MainLoopMenu.java file. It requires no additional packages / libraries to run. The program starts, asks the user if they have an account. If they do, it asks them to use their full name to login. There cannot be duplicate people. The program allows the user to make a type of account: Savings, Current or Credit. Different operations can be performed depending on the account. The user can deposit, withdraw, open a new account, select account they want to use, see balance on current account chosen and see all existing users.
+
+Test input example:
+N
+Test User
+2
+1000
+1
+550
+y
+2
+2000
+n
+S
+N
+Test 2
+1
+500
+5
+3
+-100
+3
+50
+N
+S
+Y
+test user
+3
+
+
